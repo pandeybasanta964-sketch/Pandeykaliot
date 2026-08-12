@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pandeykalikot</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#222}
+    header{background:#0b57d0;color:#fff;padding:16px;text-align:center}
+    nav{display:flex;justify-content:space-around;background:#fff;padding:10px;border-bottom:1px solid #ddd;position:sticky;top:0}
+    nav a{text-decoration:none;color:#0b57d0;font-weight:bold}
+    section{padding:16px}
+    .card{background:#fff;padding:16px;margin-bottom:16px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+    input,button{width:100%;padding:10px;margin-top:8px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+    button{background:#0b57d0;color:#fff;border:none;cursor:pointer}
+    button:hover{background:#0847aa}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:14px}
+    th{background:#f0f3f7}
+    .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+    .summary div{background:#fff;padding:16px;border-radius:12px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+    footer{text-align:center;padding:20px;color:#666}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Pandeykalikot</h1>
+  <p>Vendor & Stock Management</p>
+</header>
+
+<nav>
+  <a href="#dashboard">Dashboard</a>
+  <a href="#stock">Stock</a>
+  <a href="#vendors">Vendors</a>
+  <a href="#transactions">Transactions</a>
+</nav>
+
+<section id="dashboard">
+  <div class="summary">
+    <div><h3 id="stockCount">0</h3><p>Products</p></div>
+    <div><h3 id="vendorCount">0</h3><p>Vendors</p></div>
+    <div><h3 id="transCount">0</h3><p>Transactions</p></div>
+    <div><h3 id="revenue">Rs 0</h3><p>Revenue</p></div>
+  </div>
+</section>
+
+<section id="stock">
+  <div class="card">
+    <h2>Add Stock</h2>
+    <input id="productName" placeholder="Product name">
+    <input id="productQty" type="number" placeholder="Quantity">
+    <input id="productPrice" type="number" placeholder="Price (Rs)">
+    <button onclick="addStock()">Add Product</button>
+
+    <table id="stockTable">
+      <thead><tr><th>Product</th><th>Qty</th><th>Price</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="vendors">
+  <div class="card">
+    <h2>Add Vendor</h2>
+    <input id="vendorName" placeholder="Vendor name">
+    <button onclick="addVendor()">Add Vendor</button>
+
+    <table id="vendorTable">
+      <thead><tr><th>Vendor</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="transactions">
+  <div class="card">
+    <h2>Add Transaction</h2>
+    <input id="tVendor" placeholder="Vendor name">
+    <input id="tProduct" placeholder="Product name">
+    <input id="tTaken" type="number" placeholder="Taken quantity">
+    <input id="tReturned" type="number" placeholder="Returned quantity">
+    <input id="tPrice" type="number" placeholder="Price per item">
+    <button onclick="addTransaction()">Add Transaction</button>
+
+    <table id="transTable">
+      <thead>
+        <tr><th>Vendor</th><th>Product</th><th>Taken</th><th>Returned</th><th>Sold</th><th>Revenue</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Personal use version • Data saved in your browser</p>
+</footer>
+
+<script>
+let stock = JSON.parse(localStorage.getItem('stock') || '[]');
+let vendors = JSON.parse(localStorage.getItem('vendors') || '[]');
+let transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+
+function save(){
+  localStorage.setItem('stock', JSON.stringify(stock));
+  localStorage.setItem('vendors', JSON.stringify(vendors));
+  localStorage.setItem('transactions', JSON.stringify(transactions));
+}
+
+function render(){
+  const stockBody = document.querySelector('#stockTable tbody');
+  stockBody.innerHTML = '';
+  stock.forEach(p=>{
+    stockBody.innerHTML += `<tr><td>${p.name}</td><td>${p.qty}</td><td>${p.price}</td></tr>`;
+  });
+
+  const vendorBody = document.querySelector('#vendorTable tbody');
+  vendorBody.innerHTML = '';
+  vendors.forEach(v=>{
+    vendorBody.innerHTML += `<tr><td>${v}</td></tr>`;
+  });
+
+  const transBody = document.querySelector('#transTable tbody');
+  transBody.innerHTML = '';
+  let totalRevenue = 0;
+  transactions.forEach(t=>{
+    totalRevenue += t.revenue;
+    transBody.innerHTML += `<tr>
+      <td>${t.vendor}</td>
+      <td>${t.product}</td>
+      <td>${t.taken}</td>
+      <td>${t.returned}</td>
+      <td>${t.sold}</td>
+      <td>Rs ${t.revenue}</td>
+    </tr>`;
+  });
+
+  document.getElementById('stockCount').innerText = stock.length;
+  document.getElementById('vendorCount').innerText = vendors.length;
+  document.getElementById('transCount').innerText = transactions.length;
+  document.getElementById('revenue').innerText = 'Rs ' + totalRevenue;
+}
+
+function addStock(){
+  const name = document.getElementById('productName').value.trim();
+  const qty = Number(document.getElementById('productQty').value);
+  const price = Number(document.getElementById('productPrice').value);
+
+  if(!name || qty <= 0 || price <= 0){
+    alert('Enter valid product details');
+    return;
+  }
+
+  stock.push({name, qty, price});
+  save();
+  render();
+
+  document.getElementById('productName').value='';
+  document.getElementById('productQty').value='';
+  document.getElementById('productPrice').value='';
+}
+
+function addVendor(){
+  const name = document.getElementById('vendorName').value.trim();
+  if(!name){
+    alert('Enter vendor name');
+    return;
+  }
+
+  vendors.push(name);
+  save();
+  render();
+  document.getElementById('vendorName').value='';
+}
+
+function addTransaction(){
+  const vendor = document.getElementById('tVendor').value.trim();
+  const product = document.getElementById('tProduct').value.trim();
+  const taken = Number(document.getElementById('tTaken').value);
+  const returned = Number(document.getElementById('tReturned').value);
+  const price = Number(document.getElementById('tPrice').value);
+
+  if(!vendor || !product || taken < 0 || returned < 0 || price <= 0){
+    alert('Enter valid transaction details');
+    return;
+  }
+
+  const sold = taken - returned;
+  const revenue = sold * price;
+
+  transactions.push({vendor, product, taken, returned, sold, revenue});
+  save();
+  render();
+
+  document.getElementById('tVendor').value='';
+  document.getElementById('tProduct').value='';
+  document.getElementById('tTaken').value='';
+  document.getElementById('tReturned').value='';
+  document.getElementById('tPrice').value='';
+}
+
+render();
+</script>
+</body>
+</html>
